@@ -1,0 +1,7 @@
+# type	english	lang	native  (tab-separated; add a few hundred rows per language, used by Algorithm 5.4)
+PER	Ravi	hin_Deva	रवि
+PER	Sita	hin_Deva	सीता
+LOC	Delhi	hin_Deva	दिल्ली
+LOC	Guwahati	hin_Deva	गुवाहाटी
+PER	Ravi	brx_Deva	रवि
+LOC	Guwahati	brx_Deva	गुवाहाटी

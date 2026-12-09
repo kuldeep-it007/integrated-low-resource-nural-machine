@@ -1,0 +1,95 @@
+# Default configuration (matches Table 7.3 "Planned Value" in the dissertation).
+# Every experiment in configs/experiments.yaml overrides parts of this file.
+
+project:
+  data_dir: data            # raw/, clean/, mono/, synthetic/, eval/
+  runs_dir: runs            # one folder per run (config, logs, outputs, metrics)
+  seed: 1
+
+languages:                  # FLORES-200 / IndicTrans2 codes
+  - hin_Deva
+  - tam_Taml
+  - asm_Beng
+  - mni_Mtei                # IN22 uses Meitei Mayek; FLORES-200 uses mni_Beng
+  - brx_Deva                # not in FLORES-200 -> evaluated on IN22 only
+  - sat_Olck
+
+tiers:                      # filled automatically from clean data sizes (Table 3.1)
+  high_min: 1000000
+  medium_min: 100000
+
+data:
+  bpcc_local_dir: data/raw/bpcc        # IndicTrans2 layout: eng_Latn-xxx/train.{eng_Latn,xxx}
+  max_train_pairs_per_lang: 2000000    # cap for high-resource languages (compute budget)
+  mono_dir: data/mono                  # mono/<lang>.txt, one sentence per line
+  eval_sets: [in22_gen, in22_conv, flores_devtest]
+  dev_set: flores_dev                  # brx: held-out sample of BPCC (no FLORES)
+  dev_holdout_pairs: 1000
+
+cleaning:
+  max_len_chars: 600
+  min_len_chars: 3
+  script_ratio_min: 0.8
+  length_ratio: auto                   # estimated per pair from dev data (5th/95th pct)
+  labse_threshold: 0.75
+  labse_threshold_low: 0.65            # for low-tier languages
+  use_labse: true
+  remove_eval_overlap: true
+
+model:
+  en_indic: ai4bharat/indictrans2-en-indic-dist-200M
+  indic_en: ai4bharat/indictrans2-indic-en-dist-200M
+  max_length: 256
+  num_beams: 5
+  length_penalty: 1.0
+
+train:
+  stage1: {lr: 3.0e-5, max_steps: 20000, temperature: 5.0}
+  stage2: {lr: 1.0e-5, max_steps: 6000, related_ratio: 0.2}
+  warmup_steps: 1000
+  per_device_batch: 16
+  grad_accum: 4
+  label_smoothing: 0.1
+  dropout: 0.2
+  eval_every: 1000
+  patience: 5
+  fp16: true
+  lora: {enabled: false, rank: 16, alpha: 32, dropout: 0.1, target_modules: [q_proj, v_proj]}
+
+backtranslation:
+  enabled: false
+  decoding: beam                       # beam | sample
+  synthetic_ratio: 2.0
+  tag: "<BT>"
+  labse_threshold: 0.70
+  round_trip_chrf_min: 40.0            # low tier only
+  iterative_rounds: 1
+  max_mono_sentences: 500000
+
+linguistic:
+  enabled: false
+  transliterate_to: null               # e.g. hin_Deva for Route B / script-sharing tests
+  entity_lists: data/entities.tsv      # type \t english \t lang \t indic_form
+  rare_form_threshold: 3
+  rare_oversample: 2
+  aug_cap_fraction: 0.5
+
+scratch:                               # C0, C1 and S1-S4 controlled experiments
+  layers: 6
+  d_model: 512
+  heads: 8
+  ff: 2048
+  dropout: 0.3
+  vocab_size: 16000
+  segmentation: unigram                # bpe | unigram | unigram_sampling | morfessor_unigram
+  lr: 7.0e-4
+  warmup: 4000
+  max_tokens_per_batch: 8000
+  max_epochs: 60
+  patience: 8
+
+eval:
+  metrics: [bleu, chrf++, comet]
+  comet_model: Unbabel/wmt22-comet-da
+  bootstrap_samples: 1000
+  human_sample: 100

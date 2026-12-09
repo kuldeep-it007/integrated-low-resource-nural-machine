@@ -1,0 +1,18 @@
+# Ablation configurations from Table 5.2 (C0-C7) and segmentation runs S1-S4 (Section 5.8.2).
+# Each entry overrides configs/default.yaml. Run with:
+#   python -m indicmt run --exp C4 --lang asm_Beng
+C0:  {description: "Bilingual Transformer from scratch", kind: scratch, scratch: {multilingual: false}}
+C1:  {description: "Multilingual Transformer from scratch", kind: scratch, scratch: {multilingual: true}}
+C2:  {description: "Pretrained IndicTrans2, no fine-tuning", kind: zeroshot, model: {num_beams: 1}}
+C3:  {description: "Pretrained + staged fine-tuning", kind: finetune}
+C4:  {description: "C3 + back-translation", kind: finetune, backtranslation: {enabled: true}}
+C5:  {description: "C3 + linguistic processing", kind: finetune, linguistic: {enabled: true}}
+C6:  {description: "Full framework", kind: finetune, backtranslation: {enabled: true}, linguistic: {enabled: true}}
+C7:  {description: "Full framework, unfiltered BT", kind: finetune, bt_tag: unfiltered,
+      backtranslation: {enabled: true, labse_threshold: -1.0, round_trip_chrf_min: -1.0},
+      linguistic: {enabled: true}}
+
+S1:  {description: "Controlled: BPE", kind: scratch, scratch: {multilingual: true, segmentation: bpe}}
+S2:  {description: "Controlled: unigram", kind: scratch, scratch: {multilingual: true, segmentation: unigram}}
+S3:  {description: "Controlled: unigram + subword sampling", kind: scratch, scratch: {multilingual: true, segmentation: unigram_sampling}}
+S4:  {description: "Controlled: Morfessor + unigram", kind: scratch, scratch: {multilingual: true, segmentation: morfessor_unigram}}

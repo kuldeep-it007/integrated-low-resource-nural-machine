@@ -1,0 +1,22 @@
+# Python 3.10+ (IndicTransToolkit requires >=3.10). GPU strongly recommended for training.
+torch>=2.5
+transformers>=4.37,<4.38   # 4.38+ changes KV-cache init; pin until model is updated
+tokenizers>=0.14,<0.16     # must match transformers 4.37.xdatasets>=2.19
+huggingface_hub>=0.23
+peft>=0.11
+accelerate>=0.30
+sentencepiece>=0.1.99
+indictranstoolkit>=1.1.1        # IndicProcessor for IndicTrans2 pre/post-processing
+indic-nlp-library>=0.92         # script normalisation and transliteration
+sentence-transformers>=2.7      # LaBSE similarity filtering
+sacrebleu[ja]>=2.4              # BLEU / chrF++ (flores200 tokeniser needs sentencepiece)
+unbabel-comet>=2.2              # COMET
+morfessor>=2.0.6                # S4 morphology-aware segmentation
+pyyaml>=6.0
+pandas>=2.0
+openpyxl>=3.1                   # human-evaluation spreadsheets
+tabulate>=0.9                   # markdown tables
+fastapi>=0.110
+uvicorn>=0.29
+gradio>=4.0
+pytest>=8.0
